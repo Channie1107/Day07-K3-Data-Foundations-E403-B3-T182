@@ -1,6 +1,6 @@
 # Báo Cáo Cá Nhân — Lab 7: Embedding & Vector Store
 
-**Họ tên:** Cao Thị Thu Trang - 2A202601885
+**Họ tên:** Trần Dương Tuấn - 2A202601271
 **Nhóm:** B3-T182
 **Ngày:** 2026-08-03
 
@@ -15,20 +15,20 @@
 ### Độ tương tự Cosine (Cosine Similarity) (Bài tập 1.1)
 
 **Độ tương tự cosine cao (High cosine similarity) nghĩa là gì?**
-> Hai vector embedding trỏ gần như cùng một hướng trong không gian nhiều chiều — nói cách khác, hai đoạn văn bản mang ý nghĩa/chủ đề gần giống nhau, dù cách dùng từ có thể khác nhau hoàn toàn. Cosine similarity đo *góc* giữa hai vector, không đo độ dài, nên nó phản ánh sự tương đồng về ý nghĩa chứ không bị ảnh hưởng bởi việc câu dài hay ngắn.
+> Hai vector embedding gần như cùng hướng trong không gian nhiều chiều — tức là hai đoạn văn bản mang ý nghĩa/chủ đề gần giống nhau, kể cả khi từ ngữ dùng để diễn đạt hoàn toàn khác. Cosine similarity đo *góc* giữa hai vector chứ không đo độ dài, nên nó phản ánh mức tương đồng về ngữ nghĩa và không bị lệch bởi việc câu dài hay ngắn.
 
 **Ví dụ có độ tương tự CAO:**
 - Câu A: "Sinh viên cần đăng ký học phần trước khi bắt đầu học kỳ."
 - Câu B: "Trước khi học kỳ bắt đầu, người học phải hoàn tất việc đăng ký các môn học."
-- Tại sao tương đồng: Cùng nói về một hành động (đăng ký học phần) và một mốc thời gian (trước học kỳ), chỉ khác cách diễn đạt/từ vựng bề mặt — một embedder ngữ nghĩa tốt sẽ đặt hai câu này gần nhau.
+- Tại sao tương đồng: Cả hai cùng mô tả một hành động (đăng ký học phần) gắn với cùng một mốc thời gian (trước học kỳ); khác biệt chỉ nằm ở cách diễn đạt và từ vựng bề mặt — một embedder ngữ nghĩa tốt sẽ đặt hai câu này rất gần nhau.
 
 **Ví dụ có độ tương tự THẤP:**
 - Câu A: "Sinh viên cần đăng ký học phần trước khi bắt đầu học kỳ."
 - Câu B: "Thư viện mở cửa từ 8 giờ sáng đến 9 giờ tối các ngày trong tuần."
-- Tại sao khác: Hai câu nói về hai chủ đề hoàn toàn khác nhau (đăng ký học vụ so với giờ mở cửa thư viện), không chia sẻ thực thể, hành động hay ý định chung nào.
+- Tại sao khác: Hai câu thuộc hai chủ đề tách biệt (thủ tục học vụ so với giờ phục vụ của thư viện), không chung thực thể, hành động hay ý định nào.
 
 **Tại sao độ tương tự cosine (cosine similarity) được ưu tiên hơn khoảng cách Euclid (Euclidean distance) cho text embeddings?**
-> Độ dài (norm) của vector embedding thường bị ảnh hưởng bởi độ dài văn bản hoặc tần suất từ, không phản ánh ý nghĩa. Khoảng cách Euclid nhạy với độ lớn này (một câu dài có thể "xa" một câu ngắn dù cùng ý nghĩa), trong khi cosine similarity chỉ quan tâm đến hướng của vector nên loại bỏ được nhiễu do độ dài, tập trung đúng vào sự tương đồng ngữ nghĩa.
+> Độ lớn (norm) của vector embedding thường phụ thuộc vào độ dài văn bản hoặc tần suất từ chứ không mang thông tin ngữ nghĩa. Khoảng cách Euclid lại nhạy với độ lớn đó — một câu dài có thể bị coi là "xa" một câu ngắn dù hai câu cùng ý — trong khi cosine similarity chỉ xét hướng vector, nên loại bỏ được nhiễu do độ dài và tập trung đúng vào mức tương đồng về ý nghĩa.
 
 ### Bài toán tính toán Chunking (Bài tập 1.2)
 
@@ -37,7 +37,7 @@
 > Đáp án: **23 chunks**. Đã kiểm chứng lại bằng cách chạy trực tiếp `FixedSizeChunker(chunk_size=500, overlap=50).chunk("a"*10000)` trong `src/chunking.py` → kết quả thực tế là 23 chunk, khớp với công thức.
 
 **Nếu độ chồng chéo (overlap) tăng lên 100, số lượng chunk thay đổi thế nào? Tại sao muốn độ chồng chéo nhiều hơn?**
-> `ceil((10000 − 100) / (500 − 100)) = ceil(9900 / 400) = ceil(24.75) = 25 chunks` (đã kiểm chứng bằng code, kết quả thực tế cũng là 25) — tăng overlap từ 50 lên 100 làm số chunk tăng từ 23 lên 25, vì mỗi bước trượt (`chunk_size − overlap`) ngắn lại nên cần nhiều chunk hơn để phủ hết văn bản. Overlap lớn hơn giúp giữ ngữ cảnh liên tục qua ranh giới chunk (một câu/ý bị cắt ở cuối chunk này vẫn xuất hiện đầy đủ ở đầu chunk kế tiếp), giảm rủi ro mất thông tin khi retrieval chỉ lấy đúng 1 chunk — đổi lại là nhiều chunk hơn, tốn thêm chi phí lưu trữ/embedding.
+> `ceil((10000 − 100) / (500 − 100)) = ceil(9900 / 400) = ceil(24.75) = 25 chunks` (đã kiểm chứng bằng code, kết quả thực tế cũng là 25) — tăng overlap từ 50 lên 100 làm số chunk tăng từ 23 lên 25, vì bước trượt (`chunk_size − overlap`) ngắn lại nên cần nhiều chunk hơn để phủ hết văn bản. Overlap lớn hơn giúp giữ ngữ cảnh liên tục qua ranh giới chunk (một câu/ý bị cắt ở cuối chunk này vẫn xuất hiện đầy đủ ở đầu chunk kế tiếp), giảm rủi ro mất thông tin khi retrieval chỉ lấy đúng 1 chunk — cái giá phải trả là số chunk nhiều hơn, tốn thêm chi phí lưu trữ và embedding.
 
 ---
 
@@ -48,23 +48,23 @@ Giải thích cách tiếp cận của bạn khi lập trình (implement) các p
 ### Các hàm chia nhỏ (Chunking Functions)
 
 **`SentenceChunker.chunk`** — hướng tiếp cận:
-> Dùng regex `(?<=[.!?])\s+|(?<=\.)\n` với lookbehind: tách chuỗi tại bất kỳ khoảng trắng/newline nào ngay sau dấu `.`, `!` hoặc `?`, nhờ lookbehind nên dấu câu vẫn được giữ lại ở cuối câu trước thay vì bị dấu tách nuốt mất. Sau khi có danh sách câu, gom từng nhóm `max_sentences_per_chunk` câu lại bằng cách duyệt với bước nhảy cố định. Edge case xử lý: chuỗi rỗng trả về `[]` ngay; các câu rỗng sau `strip()` (do nhiều khoảng trắng liên tiếp) bị lọc bỏ trước khi gom nhóm, tránh sinh chunk trống.
+> Dùng regex `(?<=[.!?])\s+|(?<=\.)\n` với lookbehind: tách chuỗi tại bất kỳ khoảng trắng/newline nào đứng ngay sau dấu `.`, `!` hoặc `?`; nhờ lookbehind mà dấu câu vẫn nằm lại ở cuối câu trước thay vì bị nuốt mất theo dấu tách. Có danh sách câu rồi thì gom từng nhóm `max_sentences_per_chunk` câu bằng vòng duyệt với bước nhảy cố định. Edge case đã xử lý: chuỗi rỗng trả `[]` ngay; những câu rỗng sau `strip()` (sinh ra do nhiều khoảng trắng liên tiếp) bị lọc bỏ trước khi gom nhóm để không tạo chunk trống.
 
 **`RecursiveChunker.chunk` / `_split`** — hướng tiếp cận:
-> Thuật toán đệ quy thử lần lượt từng separator trong danh sách ưu tiên (`\n\n → \n → ". " → " " → ""`): nếu tách bằng separator hiện tại cho ra nhiều hơn 1 mảnh, chunk từng mảnh (nếu mảnh vẫn quá lớn thì đệ quy tiếp với separator kế tiếp); nếu separator không giúp tách được gì (chỉ ra 1 mảnh), bỏ qua và thử separator tiếp theo. Base case: khi `len(current_text) <= chunk_size` thì trả về `[current_text]` luôn (không cần tách thêm); nếu hết separator mà văn bản vẫn quá dài thì cắt cứng theo `chunk_size` (tương đương separator `""`) để đảm bảo luôn có kết quả.
+> Thuật toán đệ quy thử lần lượt từng separator theo thứ tự ưu tiên (`\n\n → \n → ". " → " " → ""`): nếu separator hiện tại tách được ra nhiều hơn 1 mảnh thì xử lý từng mảnh (mảnh nào vẫn quá lớn thì đệ quy tiếp với separator kế tiếp); nếu separator không tách được gì (chỉ ra 1 mảnh) thì bỏ qua và thử separator sau. Base case: `len(current_text) <= chunk_size` thì trả về `[current_text]` luôn, không tách thêm; trường hợp hết separator mà văn bản vẫn quá dài thì cắt cứng theo `chunk_size` (tương đương separator `""`) để đảm bảo luôn có kết quả trả về.
 
 ### Lớp EmbeddingStore
 
 **`add_documents` + `search`** — hướng tiếp cận:
-> Vì môi trường lab không có ChromaDB, store hoạt động ở chế độ in-memory: mỗi `Document` được embed qua `embedding_fn` rồi lưu thành 1 dict `{id, content, metadata, embedding}` trong list `self._store`. `search()` embed câu truy vấn, tính tích vô hướng (`_dot`) giữa vector truy vấn và từng embedding đã lưu (embedding đã được các backend chuẩn hoá về vector đơn vị nên dot product ở đây tương đương cosine similarity), sắp xếp giảm dần theo score và trả về `top_k` kết quả đầu.
+> Vì môi trường lab không có ChromaDB, store chạy ở chế độ in-memory: mỗi `Document` được embed qua `embedding_fn` rồi lưu thành 1 dict `{id, content, metadata, embedding}` trong list `self._store`. `search()` embed câu truy vấn, tính tích vô hướng (`_dot`) giữa vector truy vấn với từng embedding đã lưu (các backend đều chuẩn hoá embedding về vector đơn vị nên dot product ở đây tương đương cosine similarity), sắp xếp giảm dần theo score rồi trả về `top_k` kết quả đầu tiên.
 
 **`search_with_filter` + `delete_document`** — hướng tiếp cận:
-> Lọc **trước** khi tìm kiếm: `search_with_filter` duyệt `self._store`, giữ lại các record có `metadata` khớp toàn bộ cặp key/value trong `metadata_filter` (ví dụ `audience == "student"`), rồi mới gọi hàm tìm kiếm similarity (`_search_records`) trên tập con đã lọc — cách này tránh việc phải tính tương đồng cho toàn bộ store rồi mới lọc, hiệu quả hơn khi filter thu hẹp nhiều. `delete_document` xoá bằng cách giữ lại các record có `metadata["doc_id"] != doc_id` (dùng list comprehension tạo store mới), trả `True` nếu kích thước store giảm sau khi lọc, `False` nếu không có gì bị xoá.
+> Lọc **trước** rồi mới tìm kiếm: `search_with_filter` duyệt `self._store`, giữ lại các record có `metadata` khớp toàn bộ cặp key/value trong `metadata_filter` (ví dụ `audience == "student"`), sau đó mới gọi hàm tính similarity (`_search_records`) trên tập con đã lọc — nhờ vậy không phải tính tương đồng cho toàn bộ store rồi mới loại bỏ, hiệu quả hơn hẳn khi filter thu hẹp nhiều. `delete_document` xoá bằng cách giữ lại các record có `metadata["doc_id"] != doc_id` (list comprehension tạo store mới), trả `True` nếu kích thước store giảm sau khi lọc và `False` nếu không có gì bị xoá.
 
 ### Tác tử KnowledgeBaseAgent
 
 **`answer`** — hướng tiếp cận:
-> `answer()` gọi `store.search(question, top_k)` lấy các chunk liên quan nhất, ghép nội dung từng chunk thành một khối "Context" có đánh số `[1] ... [2] ...` để có thể truy vết chunk nào đóng góp vào câu trả lời. Prompt được dựng theo khuôn RAG chuẩn: chỉ thị mô hình chỉ trả lời dựa trên context được cung cấp (và nói "không biết" nếu context không đủ), theo sau là khối context, câu hỏi, rồi tới "Answer:" để mô hình tiếp tục sinh câu trả lời. Prompt hoàn chỉnh này được truyền cho `llm_fn` (có thể là LLM thật hoặc hàm giả lập) — agent không tự sinh câu trả lời, chỉ chịu trách nhiệm retrieve + dựng prompt.
+> `answer()` gọi `store.search(question, top_k)` để lấy các chunk liên quan nhất, rồi ghép nội dung các chunk thành một khối "Context" có đánh số `[1] ... [2] ...` nhằm truy vết được chunk nào đóng góp vào câu trả lời. Prompt dựng theo khuôn RAG chuẩn: chỉ thị mô hình chỉ trả lời dựa trên context được cung cấp (và nói "không biết" nếu context không đủ), tiếp đến là khối context, câu hỏi, rồi "Answer:" để mô hình sinh tiếp. Prompt hoàn chỉnh được truyền cho `llm_fn` (LLM thật hoặc hàm giả lập) — bản thân agent không sinh câu trả lời, chỉ chịu trách nhiệm retrieve + dựng prompt.
 
 ---
 
@@ -102,7 +102,7 @@ tests/test_solution.py::TestEmbeddingStoreDeleteDocument::test_delete_returns_tr
 | 5 | "Tối đa 24 tín chỉ, tối thiểu 12 tín chỉ mỗi học kỳ chính." | "Sinh viên được đăng ký từ 12 đến 24 tín chỉ trong một học kỳ chính." | cao (gần như diễn đạt lại 1-1) | **0.8755** | Đúng |
 
 **Kết quả nào bất ngờ nhất? Điều này nói gì về cách embeddings biểu diễn ý nghĩa?**
-> Không hẳn "bất ngờ" mà là **khẳng định rõ ràng**: cả 5/5 dự đoán đều đúng, và khoảng cách giữa hai nhóm rất dứt khoát — 3 cặp paraphrase đều ≈0.87–0.88, trong khi 2 cặp không liên quan chỉ 0.16 và -0.04 (gần 0/âm nhẹ, đúng như kỳ vọng với câu không liên quan gì về ngữ nghĩa). Điều thú vị nhất là cặp 2 và cặp 5: dù hai câu trong mỗi cặp gần như không chung từ vựng nào ("mượn 8 quyển tài liệu" vs "cho mượn tối đa 8 cuốn sách"; "đăng ký từ 12 đến 24 tín chỉ" vs "tối đa 24 tín chỉ, tối thiểu 12 tín chỉ"), model vẫn nhận ra chúng diễn đạt cùng một quy định — đúng là thứ mà tìm kiếm từ khoá (keyword search) truyền thống sẽ bỏ lỡ. So với lần chạy thử ban đầu bằng `MockEmbedder` (khi chưa cài được `LocalEmbedder`) — điểm dao động ngẫu nhiên quanh 0 (từ -0.17 đến 0.01) và không phân biệt được cặp nào với cặp nào — sự khác biệt này cho thấy rõ: công thức `compute_similarity` chỉ tốt bằng chất lượng của embedding đứng sau nó.
+> Nói chính xác thì đây không phải "bất ngờ" mà là một **khẳng định rất rõ ràng**: 5/5 dự đoán đều đúng, và ranh giới giữa hai nhóm rất dứt khoát — 3 cặp paraphrase đều ≈0.87–0.88, còn 2 cặp không liên quan chỉ đạt 0.16 và -0.04 (quanh 0 hoặc âm nhẹ, đúng như kỳ vọng với những câu chẳng chia sẻ ngữ nghĩa nào). Đáng chú ý nhất là cặp 2 và cặp 5: hai câu trong mỗi cặp gần như không dùng chung từ vựng ("mượn 8 quyển tài liệu" vs "cho mượn tối đa 8 cuốn sách"; "đăng ký từ 12 đến 24 tín chỉ" vs "tối đa 24 tín chỉ, tối thiểu 12 tín chỉ"), vậy mà model vẫn nhận ra chúng cùng diễn đạt một quy định — đúng loại trường hợp mà tìm kiếm từ khoá (keyword search) truyền thống sẽ bỏ lỡ. Đối chiếu với lần chạy thử ban đầu bằng `MockEmbedder` (khi chưa cài được `LocalEmbedder`) — điểm dao động ngẫu nhiên quanh 0 (từ -0.17 đến 0.01), không phân biệt nổi cặp nào với cặp nào — khác biệt này cho thấy rất rõ: công thức `compute_similarity` chỉ tốt bằng đúng chất lượng của embedding đứng sau nó.
 
 ---
 
@@ -120,10 +120,10 @@ Chạy **5 câu hỏi đánh giá của nhóm** trên mã nguồn cá nhân củ
 
 **Bao nhiêu câu hỏi trả về chunk có liên quan trong top-3?** 5 / 5 (cả 5 câu đều đúng top-1, không chỉ "có mặt trong top-3")
 
-**Nhận định:** Sau khi khắc phục được sự cố cài `LocalEmbedder` (mục 4) và có API key OpenAI thật, kết quả cải thiện triệt để so với lần chạy sơ bộ bằng mock (1/5 đúng, điểm số 0.15–0.38 không tách biệt) — với embedding thật, điểm score cao và tách biệt rõ (0.7–0.83 cho top-1 đúng, và các rank sau giảm dần đều), agent trả lời đúng 100% nội dung số liệu so với gold answer. Điều này xác nhận điều đã dự đoán ở mục 4: `heading_custom` (mỗi chunk = 1 mục chính sách trọn vẹn kèm heading) hoạt động rất tốt cho corpus quy định có cấu trúc heading rõ ràng như K3 — miễn là embedding đủ tốt để "hiểu" nội dung bên trong chunk.
+**Nhận định:** Sau khi xử lý xong sự cố cài `LocalEmbedder` (mục 4) và có API key OpenAI thật, kết quả cải thiện triệt để so với lần chạy sơ bộ bằng mock (1/5 đúng, điểm số 0.15–0.38 không tách biệt): với embedding thật, điểm score vừa cao vừa tách biệt rõ (0.7–0.83 cho top-1 đúng, các rank sau giảm dần đều) và agent trả lời đúng 100% số liệu so với gold answer. Điều này xác nhận đúng dự đoán ở mục 4: `heading_custom` (mỗi chunk = 1 mục chính sách trọn vẹn kèm heading) hoạt động rất tốt trên corpus quy định có cấu trúc heading rõ ràng như K3 — với điều kiện embedding đủ tốt để "hiểu" nội dung bên trong chunk.
 
 **Điều hay nhất tôi học được từ thành viên khác / nhóm khác (qua demo):**
-> Trong lần chạy `ChunkingStrategyComparator` trên baseline (mục 3.1), tôi nhận ra `RecursiveChunker` với separator mặc định hoạt động rất khác nhau tuỳ định dạng văn bản: với văn xuôi liền mạch nó cho chunk hợp lý, nhưng với Markdown nhiều heading/bullet ngắn (đúng dạng dữ liệu K3) nó lại tạo ra hàng trăm chunk vụn (181 chunk cho 1 tài liệu 3217 ký tự). Đây là lý do thực tế khiến tôi chọn thử nghiệm chiến lược theo tiêu đề/mục thay vì chỉ dùng 3 chiến lược có sẵn — và kết quả cuối (5/5 đúng) xác nhận lựa chọn đó hợp lý cho corpus này. Bài học thứ hai: đừng vội kết luận "chiến lược X kém" chỉ từ 1 lần benchmark — lần đầu dùng mock, `heading_custom` trông tệ nhất (1/5); chỉ khi loại được biến nhiễu (embedding) mới thấy đúng bản chất.
+> Khi chạy `ChunkingStrategyComparator` trên baseline (mục 3.1), tôi thấy `RecursiveChunker` với separator mặc định cho kết quả rất khác nhau tuỳ định dạng văn bản: với văn xuôi liền mạch thì chunk khá hợp lý, nhưng với Markdown nhiều heading/bullet ngắn (đúng dạng dữ liệu K3) thì nó sinh ra hàng trăm chunk vụn (181 chunk cho 1 tài liệu 3217 ký tự). Đó chính là lý do thực tế khiến tôi thử chiến lược cắt theo tiêu đề/mục thay vì chỉ dùng 3 chiến lược có sẵn — và kết quả cuối (5/5 đúng) xác nhận lựa chọn này phù hợp với corpus. Bài học thứ hai: đừng vội kết luận "chiến lược X kém" chỉ dựa trên 1 lần benchmark — lần đầu chạy bằng mock, `heading_custom` trông tệ nhất (1/5); phải loại được biến nhiễu (embedding) mới nhìn ra đúng bản chất.
 
 ---
 
