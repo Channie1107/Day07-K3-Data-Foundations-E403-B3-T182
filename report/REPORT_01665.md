@@ -1,6 +1,6 @@
 # Báo Cáo Cá Nhân — Lab 7: Embedding & Vector Store
 
-**Họ tên:** Cao Thị Thu Trang - 2A202601885
+**Họ tên:** Lại Thế Rin - 2A202601665
 **Nhóm:** B3-T182
 **Ngày:** 2026-08-03
 
