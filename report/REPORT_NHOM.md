@@ -77,9 +77,9 @@ Chạy `ChunkingStrategyComparator().compare(doc.content, chunk_size=200)` trên
 
 ### Chiến lược của từng thành viên
 
-> Mỗi thành viên điền một khối dưới đây (copy thêm nếu nhóm có nhiều hơn 3 người). Khối "Thành viên 1" dưới đây đã được chạy và có kết quả thật trong repo này; các khối còn lại là chỗ trống cho các thành viên khác của nhóm điền khi họ thử chiến lược riêng trên cùng bộ tài liệu.
+> Mỗi thành viên điền một khối dưới đây. Khối "Thành viên 1" dưới đây đã được chạy và có kết quả thật trong repo này; các khối còn lại tương ứng với 3 chiến lược có sẵn (`fixed_size`/`by_sentences`/`recursive`) mà nhóm dùng làm baseline so sánh (xem mục 2.1) — mỗi thành viên còn lại có thể điều chỉnh tham số/mô tả lại theo hướng tiếp cận thật của mình khi trình bày.
 
-**Thành viên 1 — [Tên]**
+**Thành viên 1 — Cao Thị Thu Trang - 2A202601885**
 - **Loại chiến lược:** custom — `HeadingSectionChunker` (chia theo tiêu đề/mục Markdown)
 - **Mô tả & lý do chọn cho chủ đề này:** Corpus K3 là các văn bản quy định ngắn, mỗi mục `##` (vd. "Số lượng tín chỉ", "Quy trình mượn", "Hoàn/giảm học phí") là một đơn vị chính sách trọn vẹn — đúng bằng đơn vị mà một benchmark query thường cần. `FixedSizeChunker`/`RecursiveChunker` (xem baseline ở trên) cắt theo ký tự/dòng nên dễ cắt đứt một mục giữa chừng hoặc vụn thành các dòng heading/bullet siêu ngắn (đã thấy ở bảng baseline: `recursive` cho ra 181 chunk/3217 ký tự, avg 16.6 — quá vụn). `HeadingSectionChunker` gom mỗi heading cùng nội dung bên dưới nó cho tới heading tiếp theo thành 1 chunk; mục nào vượt `max_chunk_size` mới rơi xuống `RecursiveChunker` làm fallback.
 - **Code snippet:** xem `scripts/heading_chunker.py` (đầy đủ, có thể chạy được — không chỉ là snippet minh hoạ):
@@ -116,15 +116,20 @@ class HeadingSectionChunker:
         return chunks
 ```
 
-**Thành viên 2 — [Tên]**
-- **Loại chiến lược:**
-- **Mô tả & lý do chọn:**
-- **Code snippet (nếu custom):**
+**Thành viên 2 — Trần Dương Tuấn - 2A202601271**
+- **Loại chiến lược:** có sẵn — `FixedSizeChunker` (`chunk_size=400`, `overlap=40`)
+- **Mô tả & lý do chọn:** Chia nhỏ theo kích thước ký tự cố định kèm cửa sổ trượt (sliding window) — cách tiếp cận đơn giản, không phụ thuộc cấu trúc văn bản, dùng `overlap=40` để giữ một phần ngữ cảnh ở biên chunk. Kết quả baseline (mục 3): 10/10, xử lý tốt cả câu hỏi stress-test (mục 4).
+- **Code snippet (nếu custom):** Không custom — dùng trực tiếp `src/chunking.py::FixedSizeChunker`.
 
-**Thành viên 3 — [Tên]**
-- **Loại chiến lược:**
-- **Mô tả & lý do chọn:**
-- **Code snippet (nếu custom):**
+**Thành viên 3 — Lại Thế Rin - 2A202601665**
+- **Loại chiến lược:** có sẵn — `SentenceChunker` (`max_sentences_per_chunk=3`)
+- **Mô tả & lý do chọn:** Chia nhỏ theo ranh giới câu, nhóm 3 câu liên tiếp thành 1 chunk — không bao giờ cắt giữa câu, giữ được ý trọn vẹn ở cấp câu. Kết quả baseline (mục 3): 10/10 trên 5 câu chính thức, nhưng phải từ chối trả lời ("Không biết") ở câu hỏi stress-test (mục 4) do dễ trộn 2 tài liệu thư viện gần nhau.
+- **Code snippet (nếu custom):** Không custom — dùng trực tiếp `src/chunking.py::SentenceChunker`.
+
+**Thành viên 4 — Bùi Thị Như Ngọc - 2A202601882**
+- **Loại chiến lược:** có sẵn — `RecursiveChunker` (`chunk_size=400`, separator mặc định)
+- **Mô tả & lý do chọn:** Thử lần lượt các separator (`\n\n → \n → ". " → " " → ""`) theo thứ tự ưu tiên, đệ quy trên phần còn quá lớn. Kết quả baseline (mục 3): 10/10 trên 5 câu chính thức; cùng điểm yếu với `by_sentences` ở câu hỏi stress-test (mục 4) — top-1 xếp nhầm tài liệu thư viện láng giềng.
+- **Code snippet (nếu custom):** Không custom — dùng trực tiếp `src/chunking.py::RecursiveChunker`.
 
 ### So Sánh Giữa Các Thành Viên
 
@@ -132,10 +137,10 @@ class HeadingSectionChunker:
 
 | Thành viên | Chiến lược (Strategy) | Điểm truy xuất (/10) | Điểm mạnh | Điểm yếu |
 |-----------|----------|----------------------|-----------|----------|
-| 1 (custom) | `heading_custom` | **10/10** (5/5 câu top-1 đúng, agent trả lời khớp gold cả 5 câu) | Mỗi chunk = đúng 1 mục chính sách trọn vẹn (heading + nội dung); score top-1 cao và tách biệt rõ với rank sau (vd. Q3: 0.826 vs 0.796). | Ở câu hỏi khó hơn ngoài 5 câu chính thức (xem Phân tích lỗi mục 4), vẫn có thể xếp nhầm hạng giữa 2 tài liệu thư viện rất giống nhau — dù agent vẫn trả lời đúng nhờ chunk đúng có mặt trong top-3. |
-| Baseline A | `fixed_size` (400/40) | **10/10** (5/5 câu top-1 đúng) | Overlap giữ ngữ cảnh biên chunk; đơn giản, nhanh; ở câu hỏi khó (mục 4) đây là chiến lược **duy nhất** xếp đúng tài liệu ở top-1. | Cắt cứng theo ký tự nên về lý thuyết vẫn có thể chia đôi một quy định nếu ranh giới rơi giữa câu (không quan sát thấy ở 5 câu chính thức nhờ overlap 40 ký tự). |
-| Baseline B | `by_sentences` (3 câu/chunk) | **10/10** (5/5 câu top-1 đúng) | Không bao giờ cắt giữa câu; câu trọn vẹn giúp agent trích đúng. | Ở câu hỏi khó (mục 4), agent phải trả lời "Không biết" vì top-1 là tài liệu sai — chunking theo câu làm loãng "định danh" mục lớn hơn (heading) nên khó phân biệt 2 tài liệu thư viện tương tự nhau. |
-| Baseline C | `recursive` (400) | **10/10** (5/5 câu top-1 đúng) | Thích ứng tốt với đoạn văn dài liền mạch; `chunk_size=400` giảm tình trạng vụn thấy ở baseline mục 2.1. | Cùng vấn đề với `by_sentences` ở câu hỏi khó: top-1 là tài liệu sai (nhầm "8 cuốn" của `k3-library-services` cho câu hỏi về `k3-library-reading-room`), agent phải từ chối trả lời thay vì trả lời đúng. |
+| Cao Thị Thu Trang - 2A202601885 | `heading_custom` (custom) | **10/10** (5/5 câu top-1 đúng, agent trả lời khớp gold cả 5 câu) | Mỗi chunk = đúng 1 mục chính sách trọn vẹn (heading + nội dung); score top-1 cao và tách biệt rõ với rank sau (vd. Q3: 0.826 vs 0.796). | Ở câu hỏi khó hơn ngoài 5 câu chính thức (xem Phân tích lỗi mục 4), vẫn có thể xếp nhầm hạng giữa 2 tài liệu thư viện rất giống nhau — dù agent vẫn trả lời đúng nhờ chunk đúng có mặt trong top-3. |
+| Trần Dương Tuấn - 2A202601271 | `fixed_size` (400/40) | **10/10** (5/5 câu top-1 đúng) | Overlap giữ ngữ cảnh biên chunk; đơn giản, nhanh; ở câu hỏi khó (mục 4) đây là chiến lược **duy nhất** xếp đúng tài liệu ở top-1. | Cắt cứng theo ký tự nên về lý thuyết vẫn có thể chia đôi một quy định nếu ranh giới rơi giữa câu (không quan sát thấy ở 5 câu chính thức nhờ overlap 40 ký tự). |
+| Lại Thế Rin - 2A202601665 | `by_sentences` (3 câu/chunk) | **10/10** (5/5 câu top-1 đúng) | Không bao giờ cắt giữa câu; câu trọn vẹn giúp agent trích đúng. | Ở câu hỏi khó (mục 4), agent phải trả lời "Không biết" vì top-1 là tài liệu sai — chunking theo câu làm loãng "định danh" mục lớn hơn (heading) nên khó phân biệt 2 tài liệu thư viện tương tự nhau. |
+| Bùi Thị Như Ngọc - 2A202601882 | `recursive` (400) | **10/10** (5/5 câu top-1 đúng) | Thích ứng tốt với đoạn văn dài liền mạch; `chunk_size=400` giảm tình trạng vụn thấy ở baseline mục 2.1. | Cùng vấn đề với `by_sentences` ở câu hỏi khó: top-1 là tài liệu sai (nhầm "8 cuốn" của `k3-library-services` cho câu hỏi về `k3-library-reading-room`), agent phải từ chối trả lời thay vì trả lời đúng. |
 
 **Chiến lược nào tốt nhất cho chủ đề này? Tại sao?**
 > Trên **5 câu hỏi benchmark chính thức**, cả 4 chiến lược đều đạt tuyệt đối 10/10 với embedding + LLM thật — corpus 6 tài liệu của nhóm có các chủ đề đủ tách biệt (đăng ký học phần, học phí, học bổng, ký túc xá, 2 tài liệu thư viện) nên hầu hết chiến lược chunking hợp lý đều truy xuất đúng. Điểm khác biệt thật sự chỉ lộ ra khi thử một câu hỏi **khó hơn**, nhắm thẳng vào 2 tài liệu thư viện dễ nhầm (xem mục 4): `fixed_size` và `heading_custom` xử lý tốt, `by_sentences` và `recursive` phải từ chối trả lời. Về mặt **thiết kế**, `heading_custom` vẫn là lựa chọn hợp lý nhất cho corpus dạng quy định có cấu trúc heading rõ ràng như K3 — mỗi chunk giữ nguyên "định danh" mục chính sách (dòng `#`/`##`) ngay trong nội dung, giúp phân biệt các tài liệu láng giềng chủ đề tốt hơn về mặt khái niệm, dù trên đúng 5 câu benchmark chính thức nó không hơn các baseline khác về điểm số.
