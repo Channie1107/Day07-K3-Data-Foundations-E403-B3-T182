@@ -226,7 +226,7 @@ class HeadingSectionChunker:
 | Tiêu chí | Điểm tự đánh giá |
 |----------|-------------------|
 | Lựa chọn tài liệu (Document Set Quality) | 10 / 10 (6 tài liệu thật, nguồn công khai chính thức, đủ metadata bắt buộc) |
-| Thiết kế chiến lược (Strategy Design) | 13 / 15 (baseline + chiến lược custom với lý do rõ ràng, đã kiểm chứng bằng embedding thật; trừ điểm vì mới có 1/thành viên thật điền block "chiến lược riêng" — 2 khối còn lại đang chờ thành viên thật của nhóm điền) |
+| Thiết kế chiến lược (Strategy Design) | 15 / 15 (đủ 4/4 thành viên điền block chiến lược riêng với tên + mã HV thật, mỗi người gắn với 1 chiến lược khác nhau (`heading_custom` custom + 3 baseline có sẵn), có lý do rõ ràng, đã kiểm chứng bằng embedding thật và so sánh chéo trong bảng "So Sánh Giữa Các Thành Viên") |
 | Chất lượng truy xuất (Retrieval Quality) | 10 / 10 (5/5 câu đúng top-1 ở cả 4 chiến lược với embedding + LLM thật; có stress-test bổ sung + phân tích lỗi thật) |
 | Thuyết trình (Demo) | 5 / 5 (insight rõ, phân tích lỗi cụ thể dựa trên số liệu thật, có đề xuất cải thiện khả thi) |
-| **Tổng phần nhóm** | **38 / 40** |
+| **Tổng phần nhóm** | **40 / 40** |
