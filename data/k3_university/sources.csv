@@ -1,3 +1,7 @@
 doc_id,file_path,title,source_url,retrieved_at,document_version,license_or_permission
-k3-course-registration,data/k3_university/course-registration.md,Đăng ký học phần,https://example.edu/hoc-vu/dang-ky-hoc-phan,2026-08-02,2026.1,example-template-replace-me
-k3-library-services,data/k3_university/library-services.md,Dịch vụ thư viện,https://example.edu/thu-vien/dich-vu,2026-08-02,2026.1,example-template-replace-me
+k3-course-registration,data/k3_university/course-registration.md,Đăng ký học phần,https://ctt.hust.edu.vn/Upload/Nguyen%20Quoc%20Dat/files/DTDH_QDQC/Hoctap/QCDT-2023-upload.pdf,2026-08-03,QCDT-2023 (Điều 9-10),public-page
+k3-tuition,data/k3_university/tuition.md,Học phí,https://ctt.hust.edu.vn/Upload/Nguyen%20Quoc%20Dat/files/DTDH_QDQC/Hoctap/QCDT-2023-upload.pdf,2026-08-03,QCDT-2023 (Điều 9),public-page
+k3-scholarship,data/k3_university/scholarship.md,Học bổng,https://hust.edu.vn/vi/sinh-vien/hoc-bong-hoc-phi/hoc-bong-645445.html,2026-08-03,not-stated,public-page
+k3-dormitory,data/k3_university/dormitory.md,Ký túc xá,https://www.hust.edu.vn/vi/sinh-vien/sinh-vien-hien-tai/ky-tuc-xa-51010.html,2026-08-03,not-stated,public-page
+k3-library-services,data/k3_university/library-services.md,Mượn trả sách tại Thư viện Tạ Quang Bửu (Phòng 111),https://library.hust.edu.vn/vi/node/483,2026-08-03,not-stated,public-page
+k3-library-reading-room,data/k3_university/library-reading-room.md,Mượn – trả tài liệu in-house tại Thư viện,https://library.hust.edu.vn/vi/node/1300,2026-08-03,not-stated,public-page
